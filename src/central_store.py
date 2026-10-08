@@ -415,10 +415,10 @@ class CentralStore:
             return [dict(row) for row in conn.execute("SELECT well,q0,reference_date,decline_daily,updated_by,updated_at FROM projection_overrides ORDER BY well")]
 
     def save_p50_data(self, p50_rows: list[dict[str, Any]], map_rows: list[dict[str, Any]], filename: str, username: str) -> None:
-        self.set_metadata("p50_data", {"p50_rows": p50_rows, "map_rows": map_rows, "filename": filename, "updated_by": username, "updated_at": datetime.now().isoformat()})
+        self.set_metadata("p50_data", {"p50_rows": _json_safe(p50_rows), "map_rows": _json_safe(map_rows), "filename": filename, "updated_by": username, "updated_at": datetime.now().isoformat()})
 
     def get_p50_data(self) -> dict[str, Any]:
-        return self.get_metadata("p50_data", {"p50_rows": [], "map_rows": []})
+        return _json_safe(self.get_metadata("p50_data", {"p50_rows": [], "map_rows": []}))
 
     def save_projection(self, well: str, q0: float, reference_date: str, decline_daily: float, username: str) -> None:
         with self.connect() as conn:
@@ -743,6 +743,25 @@ def _numeric_or_none(value: Any) -> float | None:
         return number if math.isfinite(number) else None
     except (TypeError, ValueError):
         return None
+
+
+def _json_safe(value: Any) -> Any:
+    if value is None:
+        return None
+    try:
+        if pd.isna(value):
+            return None
+    except (TypeError, ValueError):
+        pass
+    if isinstance(value, dict):
+        return {str(key): _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    if hasattr(value, "item"):
+        return _json_safe(value.item())
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    return value
 
 
 def _chunks(values: list[str], size: int):
