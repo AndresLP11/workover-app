@@ -1,0 +1,1 @@
+Datos_Campana_WO.xlsx es un archivo legado que puede usarse una sola vez como semilla inicial de producción. El dashboard actual consulta la base central SQLite; no genera ni requiere este archivo durante la operación normal.

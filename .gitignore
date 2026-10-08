@@ -1,0 +1,28 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.pytest_cache/
+.vscode/
+
+# Operational data and credentials
+data/*
+!data/README.md
+sql/*
+!sql/README.md
+p50/*
+!p50/README.md
+outputs/*
+!outputs/README.txt
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.sqlite3
+*.sqlite3-*
+
+# Offline dependency bundles are not source code
+packages/
+packages314/
