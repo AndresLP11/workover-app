@@ -818,15 +818,16 @@ def workover_template() -> bytes:
                     if not isinstance(cell, MergedCell):
                         cell.value = None
             if sheet.title in {"Campañas WO", "MODULO INTEGRAL"}:
-                column = sheet.max_column + 1
-                sheet.cell(row=4, column=column, value="CAMPO")
+                # Put CAMPO next to POZO so it is visible while filling the template.
+                sheet.insert_cols(3, 1)
+                sheet.cell(row=4, column=3, value="CAMPO")
                 for row in range(1, sheet.max_row + 1):
-                    source = sheet.cell(row=row, column=2)
-                    target = sheet.cell(row=row, column=column)
+                    source = sheet.cell(row=row, column=4)
+                    target = sheet.cell(row=row, column=3)
                     if not isinstance(source, MergedCell):
                         target._style = copy(source._style)
                         target.number_format = source.number_format
-                sheet.column_dimensions[get_column_letter(column)].width = 16
+                sheet.column_dimensions[get_column_letter(3)].width = 16
     else:
         workbook = Workbook()
         sheet = workbook.active
