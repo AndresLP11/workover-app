@@ -21,7 +21,7 @@ python .\serve_dashboard.py
 
 Después de iniciar, puedes eliminar la variable de restablecimiento con `$env:WO_RESET_PASSWORD=""` y mantener la ventana del servidor abierta.
 
-Para restablecer específicamente el usuario administrador, detén el servidor, actualiza el repositorio y ejecuta `python .\reset_admin.py`. La herramienta pedirá la nueva clave sin mostrarla y la guardará en la base local; luego inicia normalmente con `python .\serve_dashboard.py` y entra como `admin`.
+Para restablecer específicamente el usuario administrador, detén el servidor, actualiza el repositorio y ejecuta `python .\reset_admin.py`. La herramienta genera una nueva clave y la muestra en la consola; luego inicia normalmente con `python .\serve_dashboard.py` y entra como `admin` con esa clave.
 
 ### Compartir una prueba sin modificar los datos locales
 

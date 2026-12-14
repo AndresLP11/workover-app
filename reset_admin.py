@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import getpass
+import secrets
 import sys
 
 from src.central_store import CentralStore, DB_FILE
@@ -18,17 +18,7 @@ def main() -> int:
         )
         return 1
 
-    while True:
-        password = getpass.getpass("Nueva contraseña para admin (mínimo 8 caracteres): ")
-        if len(password) < 8:
-            print("La contraseña debe tener al menos 8 caracteres.")
-            continue
-        confirmation = getpass.getpass("Confirma la nueva contraseña: ")
-        if password != confirmation:
-            print("Las contraseñas no coinciden. Inténtalo de nuevo.")
-            continue
-        break
-
+    password = secrets.token_urlsafe(18)
     store = CentralStore()
     store.reset_user_password_by_username("admin", password)
     if not store.authenticate_user("admin", password):
@@ -36,6 +26,8 @@ def main() -> int:
         return 1
 
     print(f"Contraseña de admin restablecida correctamente en {store.database}.")
+    print("Usuario: admin")
+    print(f"Contraseña nueva: {password}")
     return 0
 
 
