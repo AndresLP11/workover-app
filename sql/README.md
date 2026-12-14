@@ -1,6 +1,6 @@
 # Producción SQL
 
-Los extractos Excel de producción se excluyen del repositorio por contener datos operativos.
+El extracto `ConsultaSQL.xlsx` se incluye en el repositorio privado como copia de producción autorizada para esta transferencia.
 
 La conexión preparada utiliza:
 

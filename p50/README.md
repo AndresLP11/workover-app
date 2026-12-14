@@ -1,5 +1,5 @@
 # Archivos P50
 
-Los archivos P50 y las tablas de relación UWI/SARTA se excluyen del repositorio por contener información operativa.
+El repositorio privado incluye los archivos P50 y las tablas de relación UWI/SARTA autorizados para esta transferencia.
 
-El usuario puede cargarlos desde la herramienta mediante el formulario de Workover.
+Se pueden cargar o actualizar desde la herramienta mediante **Cargar P50** o el formulario de Workover.
