@@ -73,6 +73,7 @@ def dashboard_payload() -> dict:
             data["calibrations"] = STORE.list_projections()
             data.update(STORE.get_p50_data())
             data["production_loading"] = STORE.get_metadata("production_loading", {})
+            data["p50_updated"] = STORE.get_metadata("p50_data", {}).get("updated_at")
             DASHBOARD_CACHE = data
         return DASHBOARD_CACHE
 
@@ -205,7 +206,8 @@ class Handler(SimpleHTTPRequestHandler):
             schema["wells"] = STORE.known_wells()
             return self._send_json(schema)
         if path == "/api/status":
-            return self._send_json({"counts": STORE.counts(), "production_source": STORE.get_metadata("production_source"), "production_loading": STORE.get_metadata("production_loading", {}), "workover_updated": STORE.get_metadata("workover_modified"), "sql_sync": STORE.get_metadata("sql_sync"), "workover_import": STORE.get_metadata("workover_import"), "sql_configured": bool(SQL_UID and SQL_PWD)})
+            p50 = STORE.get_metadata("p50_data", {})
+            return self._send_json({"counts": STORE.counts(), "production_source": STORE.get_metadata("production_source"), "production_loading": STORE.get_metadata("production_loading", {}), "workover_updated": STORE.get_metadata("workover_modified"), "p50_updated": p50.get("updated_at"), "sql_sync": STORE.get_metadata("sql_sync"), "workover_import": STORE.get_metadata("workover_import"), "sql_configured": bool(SQL_UID and SQL_PWD)})
         if path == "/api/users":
             current_user = self._current_user()
             if not current_user or not current_user["is_admin"]:

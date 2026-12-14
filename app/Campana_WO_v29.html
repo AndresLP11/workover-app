@@ -760,6 +760,7 @@ $("accessForm").addEventListener("submit", async event => {
     IS_AUTHENTICATED = true; hideAccess(); $("pyCalibFilters").style.display = "flex"; $("btnLogin").style.display = "none"; $("btnLogout").style.display = "inline-block"; $("btnChangePassword").style.display = "inline-block"; $("btnUsers").style.display = result.user?.is_admin ? "inline-block" : "none"; $("btnAuditLog").style.display = result.user?.is_admin ? "inline-block" : "none";
     if(PENDING_ACTION === "import"){ PENDING_ACTION = null; excelImportInput.click(); }
     else if(PENDING_ACTION === "register"){ PENDING_ACTION = null; openWorkoverForm(); }
+    else if(PENDING_ACTION === "p50"){ PENDING_ACTION = null; $("fileInputP50").click(); }
   }catch(err){ error.textContent = err.message; error.style.display = "block"; }
   finally{ submit.disabled = false; }
 });
@@ -825,7 +826,7 @@ async function loadCentralData(){
       $("btnLogout").style.display = "inline-block";
       $("btnChangePassword").style.display = "inline-block";
     }
-    CENTRAL_VERSION = JSON.stringify([data.workover_updated || null, data.last_updated || null]);
+    CENTRAL_VERSION = JSON.stringify([data.workover_updated || null, data.last_updated || null, data.p50_updated || null]);
     if(!data.workovers.length){
       DASHBOARD_READY = false;
       $("btnOpenDashboard").disabled = true;
@@ -889,18 +890,18 @@ setInterval(async () => {
     const response = await fetch(apiUrl("/api/status"), {cache:"no-store",credentials:"include"});
     if(!response.ok) return;
     const status = await response.json();
-    const version = JSON.stringify([status.workover_updated || null, status.production_source?.at || null]);
+    const version = JSON.stringify([status.workover_updated || null, status.production_source?.at || null, status.p50_updated || null]);
     if(CENTRAL_VERSION == null) CENTRAL_VERSION = version;
     else if(version !== CENTRAL_VERSION){ CENTRAL_VERSION = version; if(ACTIVE_VIEW === "charts") await loadCentralData(); else await refreshLandingStatus(); }
   }catch(_){ }
 }, 5000);
 
 /* ---------- carga del segundo Excel: P50 + MAPEO_ENTITY ---------- */
-$("btnP50").addEventListener("click", () => $("fileInputP50").click());
+$("btnP50").addEventListener("click", () => { if(IS_AUTHENTICATED) $("fileInputP50").click(); else { PENDING_ACTION = "p50"; showAccess(); } });
 $("fileInputP50").addEventListener("change", e => { if(e.target.files[0]) readP50File(e.target.files[0]); });
 function readP50File(file){
   const rd = new FileReader();
-  rd.onload = e => {
+  rd.onload = async e => {
     try{
       const wb = XLSX.read(new Uint8Array(e.target.result), {type:"array", cellDates:true});
       const shNames = wb.SheetNames;
@@ -916,11 +917,17 @@ function readP50File(file){
       const mapRows = shMap ? XLSX.utils.sheet_to_json(wb.Sheets[shMap], {defval:null}) : [];
       if(!p50Rows.length){ showBanner('La hoja "' + shP50 + '" está vacía.'); return; }
       if(!RAW){ showBanner("Primero carga el archivo de la campaña (producción + seguimiento WO)."); return; }
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch(apiUrl("/api/p50"), {method:"POST", credentials:"include", body});
+      const result = await response.json();
+      if(!response.ok) throw new Error(result.error || "No se pudo guardar el P50.");
       RAW.p50Rows = p50Rows;
       RAW.mapRows = mapRows;
       clearBanner();
-      rebuildKeepingFilters();
-    }catch(err){ showBanner("Error leyendo el archivo de P50: " + err.message); }
+      showCentralToast(`P50 actualizado: ${result.rows} filas y ${result.mapping_rows} mapeos.`, "success");
+      await loadCentralData();
+    }catch(err){ showBanner("Error leyendo o guardando el archivo de P50: " + err.message); }
   };
   rd.readAsArrayBuffer(file);
 }
@@ -1062,11 +1069,11 @@ function buildModel(prodRows, woRows, preRows, p50Rows, mapRows, fname){
   P50_ROWS = p50AllRows;
   const entitiesByPozo = parseMapeoSheet(mapRows);
   ENTITY_TO_POZO = new Map();
+  const unmappedEntities = [];
   entitiesByPozo.forEach((ents, pozo) => ents.forEach(e => ENTITY_TO_POZO.set(e, pozo)));
   P50_HAS_DATA = p50ByEntity.size > 0 && entitiesByPozo.size > 0;
   entitiesByPozo.forEach(ents => ents.forEach(e => { if(!p50ByEntity.has(e) && !unmappedEntities.includes(e)) unmappedEntities.push(e); }));
 
-  const unmappedEntities = [];
   WELLS = [];
   const missingProd = [];
   for(const r of woRows){

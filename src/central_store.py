@@ -512,7 +512,8 @@ class CentralStore:
     def import_workbook(self, content: bytes, filename: str) -> dict[str, Any]:
         try:
             book = pd.ExcelFile(BytesIO(content))
-            sheet = next((name for name in book.sheet_names if "CAMPAÑAS WO" in _normalise_header(name)), None)
+            # Excel files from some exports contain a corrupted accented name.
+            sheet = next((name for name in book.sheet_names if "CAMPA" in _normalise_header(name) and "WO" in _normalise_header(name)), None)
             if sheet is None:
                 sheet = next((name for name in book.sheet_names if "MODULO INTEGRAL" in _normalise_header(name)), None)
             if sheet is None:
