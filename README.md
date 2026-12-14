@@ -21,6 +21,8 @@ python .\serve_dashboard.py
 
 Después de iniciar, puedes eliminar la variable de restablecimiento con `$env:WO_RESET_PASSWORD=""` y mantener la ventana del servidor abierta.
 
+Para restablecer específicamente el usuario administrador, detén el servidor, actualiza el repositorio y ejecuta `python .\reset_admin.py`. La herramienta pedirá la nueva clave sin mostrarla y la guardará en la base local; luego inicia normalmente con `python .\serve_dashboard.py` y entra como `admin`.
+
 ### Compartir una prueba sin modificar los datos locales
 
 Inicia una segunda instancia con `& "$PWD\start_demo.ps1"` en otra ventana de PowerShell normal. Usa el enlace **http://<IP-de-tu-computador>:8054** para tu compañera. Esta instancia guarda los registros en `data/campana_workover_demo.sqlite3`, separada de `data/campana_workover.sqlite3`; lo que ella agregue o cargue no cambia la base principal. Mantén el computador y la ventana de prueba encendidos mientras ella la usa.
